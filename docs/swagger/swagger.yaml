@@ -1,0 +1,235 @@
+definitions:
+  github_com_IgnyteX-Labs_kivoll_api_internal_db.KletterzentrumRecord:
+    properties:
+      boulder:
+        type: integer
+      fetched_at:
+        type: string
+      open_sectors:
+        type: integer
+      overall:
+        type: integer
+      seil:
+        type: integer
+      total_sectors:
+        type: integer
+    type: object
+  github_com_IgnyteX-Labs_kivoll_api_internal_db.Prediction:
+    properties:
+      created_at:
+        type: string
+      kind:
+        type: string
+      predicted_for:
+        type: string
+      value:
+        type: number
+    type: object
+  github_com_IgnyteX-Labs_kivoll_api_internal_jobs.Job:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      payload:
+        items:
+          type: integer
+        type: array
+      status:
+        type: string
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_IgnyteX-Labs_kivoll_api_internal_overview.Overview:
+    properties:
+      generated_at:
+        type: string
+      jobs_by_status:
+        additionalProperties:
+          type: integer
+        type: object
+      latest_kletterzentrum:
+        $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_db.KletterzentrumRecord'
+      latest_prediction:
+        $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_db.Prediction'
+      version:
+        type: string
+    type: object
+  internal_http.ErrorResponse:
+    properties:
+      error:
+        example: invalid request
+        type: string
+    type: object
+  internal_http.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    name: ignytex-labs
+  description: public API for kivoll.
+  title: kivoll api
+paths:
+  /data/kletterzentrum:
+    get:
+      parameters:
+      - description: Start time (RFC3339)
+        in: query
+        name: start
+        required: true
+        type: string
+      - description: End time (RFC3339)
+        in: query
+        name: end
+        required: true
+        type: string
+      - default: 500
+        description: Max records
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_db.KletterzentrumRecord'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+      summary: Get kletterzentrum history
+      tags:
+      - kletterzentrum
+  /data/predictions:
+    get:
+      parameters:
+      - description: Prediction kind
+        in: query
+        name: kind
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_db.Prediction'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+      summary: Get the latest prediction
+      tags:
+      - predictions
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_http.HealthResponse'
+      summary: Health check
+      tags:
+      - system
+  /jobs/{id}:
+    get:
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_jobs.Job'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+      summary: Get a job by ID
+      tags:
+      - jobs
+  /jobs/{id}/events:
+    get:
+      description: Streams job events as server-sent events (SSE).
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/event-stream
+      responses:
+        "200":
+          description: SSE stream
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+      summary: Stream job events
+      tags:
+      - jobs
+  /overview:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_IgnyteX-Labs_kivoll_api_internal_overview.Overview'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/internal_http.ErrorResponse'
+      summary: Get system overview
+      tags:
+      - overview
+swagger: "2.0"

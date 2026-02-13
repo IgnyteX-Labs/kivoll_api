@@ -1,0 +1,41 @@
+version: "2"
+run:
+  timeout: 3m
+
+linters:
+  enable:
+    # Core correctness
+    - govet
+    - errcheck
+    - staticcheck
+    - ineffassign
+    - unused
+
+    # Bugs & footguns
+    - bodyclose
+    - rowserrcheck
+    - sqlclosecheck
+    - contextcheck
+
+    # API hygiene
+    - nilerr
+
+    # Readability / discipline
+    - gocritic
+    - revive
+
+  linters-settings:
+    errcheck:
+      check-type-assertions: true
+
+
+formatters:
+  # Enable specific formatter.
+  # Default: [] (uses standard Go formatting)
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+    - golines
+    - swaggo
